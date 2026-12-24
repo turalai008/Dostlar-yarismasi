@@ -101,26 +101,31 @@ function renderNames(){S.names=S.names.slice(0,12);$('names').innerHTML=S.names.
 $('setup').addEventListener('input',e=>{const i=e.target.dataset.i;if(i!=null)S.names[+i]=e.target.value});
 $('setup').addEventListener('click',e=>{const a=e.target.closest('#addp'),x=e.target.closest('.x');if(a){if(S.names.length>=12)return;S.names.push('');renderNames();const n=$('names').querySelectorAll('input');n[n.length-1]&&n[n.length-1].focus()}else if(x){if(S.names.length<=2)return;S.names.splice(+x.dataset.x,1);renderNames()}});
 const stop=()=>{clearInterval(tick);tick=0};
+let ac=null;const unlock=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!='running')ac.resume().catch(()=>{})}catch(e){}};
+['click','touchend'].forEach(v=>document.addEventListener(v,()=>{if(tick)unlock()}));
+const beep=()=>{[0,.3,.6].forEach((d,k)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+.02+d,n=k==2?.6:.2;o.type='square';o.frequency.value=k==2?1175:880;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.3,t+.01);g.gain.setValueAtTime(.3,t+n-.05);g.gain.linearRampToValueAtTime(0,t+n);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+n)})};
+const alarm=()=>{try{navigator.vibrate&&navigator.vibrate([300,120,300,120,600])}catch(e){}unlock();if(!ac)return;const t0=Date.now();if(ac.state=='running')beep();else ac.resume().then(()=>{if(Date.now()-t0<1500)beep()}).catch(()=>{})};
+const run=n=>{stop();left=n;const f=()=>{S.task.left=left;keep();$('tm').textContent=left>0?`${left} saniyə qaldı`:'Vaxt bitdi';if(left--<=0){stop();alarm()}};tick=setInterval(f,1000);f()};
 function draw(){const p=S.ph,N=S.names.length,cur=S.turn%N;$('setup').hidden=p!='setup';$('game').hidden=p!='play';$('end').hidden=p!='end';$('side').hidden=p=='setup';$('m').className=p=='setup'?'':'play';
  $('rnd').textContent=p=='play'?`Dövrə ${Math.floor(S.turn/N)+1} / ${S.rounds}`:p=='end'?'Nəticə':'Əyləncəli dostlar oyunu';
  if(p=='setup'){renderNames();$('rounds').value=S.rounds}
- if(p=='play'){$('who').textContent=S.names[cur];const t=S.task;$('pick').hidden=!!t;$('task').hidden=!t;if(t){const c=C[t.c];$('task').style.background=`var(--${t.c})`;$('cat').textContent=`${c[0]}, ${c[1]} xal`;$('txt').textContent=t.x;$('hint').textContent=c[3];$('tm').hidden=!c[2];if(!tick)$('tm').textContent=c[2]?`Vaxtı başlat (${c[2]} san)`:'';$('yes').textContent=t.c=='q'?'Cavab verdi':t.c=='w'?'Tapdılar':'Bacardı';$('no').textContent=t.c=='q'?'Cavab vermədi':t.c=='w'?'Tapmadılar':'Bacarmadı'}}
+ if(p=='play'){$('who').textContent=S.names[cur];const t=S.task;$('pick').hidden=!!t;$('task').hidden=!t;if(t){const c=C[t.c];$('task').style.background=`var(--${t.c})`;$('cat').textContent=`${c[0]}, ${c[1]} xal`;$('txt').textContent=t.x;$('hint').textContent=c[3];$('tm').hidden=!c[2];if(!tick)$('tm').textContent=t.left===0?'Vaxt bitdi':c[2]?`Vaxtı başlat (${c[2]} san)`:'';$('yes').textContent=t.c=='q'?'Cavab verdi':t.c=='w'?'Tapdılar':'Bacardı';$('no').textContent=t.c=='q'?'Cavab vermədi':t.c=='w'?'Tapmadılar':'Bacarmadı'}}
  const mx=Math.max(1,...S.sc),o=S.sc.map((s,i)=>[s,i]).sort((a,b)=>b[0]-a[0]||a[1]-b[1]);
  $('board').innerHTML=o.map(([s,i],k)=>`<div class="${p=='play'&&i==cur?'now':''}"><i style="width:${s/mx*100}%"></i><span>${p=='end'?(['🥇','🥈','🥉'][k]||k+1):k+1}</span><span class="n">${esc(S.names[i])}</span><b>${s}</b></div>`).join('');$('undo').disabled=!S.hist.length;$('quit').hidden=p!='play';
  if(p=='end'){const top=o[0][0],w=o.filter(v=>v[0]==top).map(v=>S.names[v[1]]);$('win').textContent=w.join(', ');$('wsub').textContent=top?`${top} xal${w.length>1?', xallar bərabərdir':''}`:'Heç kim xal toplamadı';const lo=o[o.length-1][0],ls=o.filter(v=>v[0]==lo).map(v=>S.names[v[1]]),k=$('kinder');k.hidden=!top||ls.length>=S.names.length;k.textContent=`Ən az xal — ${ls.join(', ')}: hamıya Kinder alır!`}
  keep()}
 $('start').onclick=()=>{sync();S.names=S.names.map((n,i)=>n.trim()||'Oyunçu '+(i+1));S.rounds=+$('rounds').value;Object.assign(S,{ph:'play',turn:0,sc:Array(S.names.length).fill(0),task:null,hist:[]});draw();scrollTo(0,0)};
 document.querySelectorAll('#pick button').forEach(b=>b.onclick=()=>{const c=b.dataset.c,L=C[c][4];if(S.used[c].length>=L.length)S.used[c]=[];let i;do i=Math.floor(Math.random()*L.length);while(S.used[c].includes(i));S.used[c].push(i);S.task={c,x:L[i]};stop();draw()});
-$('tm').onclick=()=>{if(tick)return;left=C[S.task.c][2];const f=()=>{$('tm').textContent=left>0?`${left} saniyə qaldı`:'Vaxt bitdi';if(left--<=0)stop()};f();tick=setInterval(f,1000)};
+$('tm').onclick=()=>{if(!tick)run(C[S.task.c][2])};
 const res=ok=>{const i=S.turn%S.names.length,pt=ok?C[S.task.c][1]:0;S.hist.push([i,pt]);S.sc[i]+=pt;S.task=null;S.turn++;stop();if(S.turn>=S.rounds*S.names.length)S.ph='end';draw()};
 let cheerT;const CF=['#ffc93c','#e5383b','#2b59c3','#fff','#0e8f8a'];
 function celebrate(cb){const c=$('cheer'),rm=matchMedia('(prefers-reduced-motion:reduce)').matches;c.querySelectorAll('.cf').forEach(e=>e.remove());if(!rm)for(let i=0;i<16;i++){const b=document.createElement('i');b.className='cf';b.style.cssText=`left:${Math.random()*100}%;background:${CF[i%5]};animation-delay:${Math.random()*.3}s;animation-duration:${1+Math.random()}s`;c.appendChild(b)}c.hidden=false;clearTimeout(cheerT);const done=()=>{clearTimeout(cheerT);c.hidden=true;c.onclick=null;cb()};c.onclick=done;cheerT=setTimeout(done,3000)}
-$('yes').onclick=()=>celebrate(()=>res(true));$('no').onclick=()=>res(false);
+$('yes').onclick=()=>{stop();celebrate(()=>res(true))};$('no').onclick=()=>res(false);
 $('undo').onclick=()=>{const h=S.hist.pop();if(!h)return;S.sc[h[0]]-=h[1];S.turn--;S.task=null;S.ph='play';stop();draw()};
 let qa=0;$('quit').onclick=e=>{if(!qa){qa=1;e.target.textContent='Əminsən? Yenə bas';setTimeout(()=>{qa=0;e.target.textContent='Oyunu bitir'},3000);return}qa=0;e.target.textContent='Oyunu bitir';S.ph='end';S.task=null;stop();draw()};
 $('again').onclick=()=>{Object.assign(S,{ph:'play',turn:0,sc:Array(S.names.length).fill(0),task:null,hist:[]});draw()};
 $('edit').onclick=()=>{S.ph='setup';draw()};
-const boot=d=>{let j=d?.S;if(!j)try{j=JSON.parse(localStorage.getItem(K))}catch(e){}if(j&&Array.isArray(j.names)&&j.names.length>=2&&j.names.length<=12&&Array.isArray(j.sc)&&j.sc.length==j.names.length)S={...S,...j};draw()};
+const boot=d=>{let j=d?.S;if(!j)try{j=JSON.parse(localStorage.getItem(K))}catch(e){}if(j&&Array.isArray(j.names)&&j.names.length>=2&&j.names.length<=12&&Array.isArray(j.sc)&&j.sc.length==j.names.length)S={...S,...j};stop();draw();if(S.ph=='play'&&S.task&&S.task.left>0)run(S.task.left)};
 boot(window.claude?.hot?.data??{});$('nojs').hidden=true;
 if(typeof window.claude?.hot?.snapshot==='function')window.claude.hot.snapshot(()=>({S}));
 if(typeof window.claude?.hot?.ready==='function')window.claude.hot.ready(d=>{if(d&&d.S)boot(d)});
