@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="az"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dostlar yarışması</title>
+<meta name="claude:search" content="8 nəfərlik əyləncəli yarışma oyunu: oyunçular növbə ilə söz izah edir, cəsarət tapşırığı yerinə yetirir və ya gülməli suala cavab verir, xal toplayır. Adları yazırsan, kart seçirsən, taymer və xal cədvəli var. Azerbaijani party game for eight friends with word guessing, dares and funny questions, bright colourful cards and a live scoreboard.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff8e8,#1c1a17);--ink:light-dark(#22201c,#f6f0e2);--mut:light-dark(#6a6458,#b9b1a0);--soft:light-dark(#f1e7cf,#2c2924);--line:light-dark(#dccfae,#453f35);--w:#0e8f8a;--d:#e5383b;--q:#2b59c3;--sun:#ffc93c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.45 Rubik,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{border:0;border-radius:14px;min-height:48px;padding:0 18px;font-weight:600;cursor:pointer;background:var(--soft)}
+button:disabled{opacity:.4}:focus-visible{outline:3px solid var(--q);outline-offset:2px}
+input,select{height:48px;border:2px solid var(--line);border-radius:12px;background:var(--bg);padding:0 12px;width:100%;font-size:16px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{background:linear-gradient(120deg,#ffd34d,#ff9f1c);color:#22201c;padding:20px max(5vw,16px) 18px;box-shadow:0 4px 0 #0000001a}
+header div{max-width:1100px;margin:auto;display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+h1{font:800 clamp(30px,5vw,46px)/1.05 Rubik,sans-serif;margin:0}
+#rnd{font-weight:600;font-size:16px}
+main{max-width:1100px;margin:auto;padding:20px max(5vw,16px) 40px;display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){main.play{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:start}}
+h2{font:800 22px/1.2 Rubik,sans-serif;margin:0 0 12px}
+.mut{color:var(--mut);font-size:15px;margin:0 0 12px}
+</style></head><body>
+<header><div><h1>Dostlar yarışması</h1><span id="rnd"></span></div></header>
+<main id="m">
+<style>
+#names{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-bottom:14px;align-items:end}
+#names label{font-size:14px;color:var(--mut);font-weight:600}
+.nm{display:flex;gap:6px;align-items:end}.nm label{flex:1}
+.x{min-height:48px;width:50px;padding:0;background:var(--soft);font-size:24px;line-height:1;flex:none}
+.add{background:var(--soft);border:2px dashed var(--line);font-weight:600;align-self:end}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.row label{flex:1 1 160px;font-size:14px;color:var(--mut);font-weight:600}
+.go{background:var(--d);color:#fff;font-size:18px;min-height:54px;flex:1 1 200px}
+.rules{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-top:22px}
+.rules div{border-radius:16px;padding:14px 16px;color:#fff}.rules b{display:block;font-size:18px}
+</style>
+<style>#nojs{background:var(--d);color:#fff;border-radius:16px;padding:16px 18px;font-size:17px}#nojs b{display:block;font-size:21px;margin-bottom:4px}#nojs small{display:block;margin-top:8px;font-size:14px}</style>
+<div id="nojs"><b>Oyun burada işləmir</b>Bu, faylın yalnız önizləməsidir, ona görə ad yazmaq olmur. Oyunu linklə Safari və ya Chrome brauzerində aç.<small id="errt"></small></div>
+<section id="setup">
+ <h2>Oyunçuların adını yaz</h2>
+ <p class="mut">2–12 nəfər oynaya bilər. Aşağıdan ad əlavə et və ya sil.</p>
+ <div id="names"></div>
+ <div class="row"><label>Dövrə sayı<select id="rounds"><option value="2">2 dövrə (qısa)</option><option value="3" selected>3 dövrə</option><option value="5">5 dövrə (uzun)</option></select></label><button class="go" id="start">Oyuna başla</button></div>
+ <div class="rules"><div style="background:var(--w)"><b>Söz tap, 2 xal</b>Sözü demədən izah et. 45 saniyəyə tapsalar, xal sənindir.</div><div style="background:var(--d)"><b>Cəsarət, 3 xal</b>Tapşırığı yerinə yetir. Bacardığına qalanlar qərar verir.</div><div style="background:var(--q)"><b>Gülməli sual, 1 xal</b>Suala səmimi cavab ver, xalı götür.</div></div>
+</section>
+<style>
+#who{font:800 clamp(34px,7vw,60px)/1.05 Rubik,sans-serif;margin:0 0 4px;overflow-wrap:anywhere}
+#pick{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:16px}
+#pick button{color:#fff;min-height:160px;padding:14px 10px;font-size:clamp(16px,2.6vw,21px);font-weight:800;line-height:1.15;border-radius:20px;display:flex;flex-direction:column;justify-content:space-between;align-items:start;text-align:left;box-shadow:0 5px 0 #0002;transition:transform .08s,box-shadow .08s}
+#pick button:active{transform:translateY(3px);box-shadow:0 2px 0 #0002}
+#pick small{font-weight:600;font-size:15px;background:#fff3;border-radius:20px;padding:3px 10px;align-self:flex-end}
+#pick button{box-shadow:0 6px 0 #00000026;transition:transform .08s,box-shadow .08s}#pick button:active{transform:translateY(3px);box-shadow:0 3px 0 #00000026}
+#pick em{font-style:normal;font-size:clamp(34px,7vw,46px);line-height:1}
+#task{border-radius:22px;color:#fff;padding:22px;margin-top:16px}
+#cat{font-weight:600;font-size:15px}#txt{font:800 clamp(26px,4.6vw,40px)/1.15 Rubik,sans-serif;margin:8px 0 6px;overflow-wrap:anywhere}
+#hint{font-size:15px;margin:0 0 16px;opacity:.9}
+#task .row button{flex:1 1 130px}#task button{background:#fff;color:#22201c}#task #tm{background:#fff3;color:#fff;font-variant-numeric:tabular-nums}#task #no{background:#0003;color:#fff}
+#board{display:grid;gap:8px}
+#board div{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:8px;align-items:center;background:var(--soft);border-radius:12px;padding:9px 12px;position:relative;overflow:hidden}
+#board i{position:absolute;inset:0 auto 0 0;background:var(--sun);opacity:.55}
+#board span,#board b{position:relative}#board .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}#board .now{outline:3px solid var(--d)}
+.tools{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.tools button{flex:1 1 120px;font-size:15px}
+#win{font:800 clamp(30px,6vw,52px)/1.1 Rubik,sans-serif;margin:0 0 6px;overflow-wrap:anywhere}
+@keyframes pop{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
+</style>
+<section id="game" hidden>
+ <p class="mut" style="margin:0">Növbə:</p><p id="who"></p>
+ <div id="pick"><button data-c="w" style="background:var(--w)"><small>2 xal</small><em>🗣️</em>Söz tap</button><button data-c="d" style="background:var(--d)"><small>3 xal</small><em>🔥</em>Cəsarət</button><button data-c="q" style="background:var(--q)"><small>1 xal</small><em>💬</em>Gülməli sual</button></div>
+ <div id="task" hidden><div id="cat"></div><div id="txt"></div><p id="hint"></p><div class="row"><button id="tm">Vaxtı başlat</button><button id="yes">Bacardı</button><button id="no">Bacarmadı</button></div></div>
+</section>
+<section id="end" hidden><svg class="cup" viewBox="0 0 64 64" aria-hidden="true"><path d="M18 10h28v9a14 14 0 01-28 0z"/><path d="M18 14h-7a7 7 0 007 9zM46 14h7a7 7 0 01-7 9z"/><rect x="28" y="32" width="8" height="9"/><path d="M20 41h24l-2 8H22z"/><rect x="17" y="49" width="30" height="6" rx="2"/></svg><p class="mut" style="margin:0">Oyun bitdi. Qalib:</p><p id="win"></p><p class="mut" id="wsub"></p><p id="kinder" class="kinder" hidden></p><div class="row"><button class="go" id="again">Yenidən oyna</button><button id="edit">Adları dəyiş</button></div></section>
+<aside id="side" hidden><h2>Xal cədvəli</h2><div id="board"></div><div class="tools"><button id="undo">Son xalı geri al</button><button id="quit">Oyunu bitir</button></div></aside>
+</main>
+<style>
+#cheer{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#0e8f8ae6;animation:cfade .2s;cursor:pointer;overflow:hidden}
+#cheer .tick{width:min(46vw,220px);height:auto;fill:none;stroke:#fff;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+#cheer .tick circle{opacity:.3}
+#cheer .tick path{stroke-dasharray:80;stroke-dashoffset:80;animation:cdraw .45s .1s forwards}
+#cheer p{position:absolute;bottom:20%;color:#fff;font:800 clamp(34px,9vw,70px)/1 Rubik,sans-serif;margin:0;animation:cpop .4s}
+#cheer .cf{position:absolute;top:-8%;width:12px;height:18px;border-radius:2px;animation:cfall linear forwards}
+.cup{width:66px;height:66px;fill:var(--sun);stroke:#c98a00;stroke-width:1.5;display:block}
+.kinder{background:#5a3a24;color:#ffefe0;border-radius:16px;padding:14px 18px;font-weight:800;font-size:18px;margin:0 0 14px;max-width:460px}
+@keyframes cdraw{to{stroke-dashoffset:0}}@keyframes cpop{from{transform:scale(.5);opacity:0}}@keyframes cfade{from{opacity:0}}@keyframes cfall{to{transform:translateY(118vh) rotate(560deg)}}
+@media (prefers-reduced-motion:reduce){#cheer .tick path{animation:none;stroke-dashoffset:0}#cheer .cf{display:none}}
+</style>
+<div id="cheer" hidden><svg class="tick" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42"/><path d="M28 52l15 16 30-34"/></svg><p>Əla!</p></div>
+<script>addEventListener("error",function(e){var t=document.getElementById("errt");if(t)t.textContent="Xəta: "+(e.message||"")+" ("+(e.lineno||"")+")"})</script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const C={w:['Söz tap',2,45,'Sözü və eyni köklü sözləri demədən izah et. Qalanlar tapmalıdır.',['qarpız','təyyarə','diş həkimi','toy','dolma','samovar','metro','xalça','nərd','futbol hakimi','selfi','soyuducu','göy qurşağı','taksi sürücüsü','armudu stəkan','paraşüt','dəvə','zəngli saat','imtahan','plov','qar adamı','balıqçı','kino zalı','televizor pultu','bazar','velosiped','mikrofon','Novruz xonçası','dondurma','liftdə qalmaq','kaka eləmək (sıçmaq)','bərbər','pasport','sevişmək','kabab','şahmat']],
+d:['Cəsarət',3,30,'Tapşırığı yerinə yetir. Bacardığına qalan oyunçular qərar verir.',['30 saniyə robot kimi danış','Solundakı oyunçunu televiziya aparıcısı kimi təqdim et','10 saniyəyə 5 meyvə adı de','Bir mahnının nəqarətini zümzümə et, qalanlar tapsın','Bir ayaq üstə 10 saniyə dur','Ən gülməli üz ifadəni göstər','Reklamçı kimi qarşındakı əşyanı sat','Sözsüz, hərəkətlə bir heyvan göstər, qalanlar tapsın','Xəbər aparıcısı kimi bu günü danış','20 saniyə gülmədən hamının üzünə bax','Oyunçulardan birini təqlid et, qalanlar kim olduğunu tapsın','Opera müğənnisi kimi öz adını oxu','10 dəfə otur-dur et','Yavaş çəkilişdə qaçış göstər','Hər oyunçuya bir kompliment de','5-lik vurma cədvəlini səhvsiz de','Uşaq səsi ilə bir şeir de','Hava proqnozu aparıcısı kimi sabahkı havanı danış','Görünməz iplə 10 dəfə tullan','Gözüyumulu halda otaqdakı 3 əşyanın yerini göstər','Bir nəfəsə 15-ə qədər tərsinə say','Futbol şərhçisi kimi otaqda baş verənləri şərh et','Üç dəfə tez-tez de: «Qırx küp, qırxının da qulpu qırıq küp»','Ən sevdiyin rəqs hərəkətini göstər','Yoldaşının yanağından maç elə','Yanındakı ilə nazir kimi əl verib görüş']],
+q:['Gülməli sual',1,0,'Səmimi cavab ver. Cavab versən, xal sənindir.',['Uşaqlıqda ən qəribə qorxun nə idi?','Hansı yeməyi gizlicə yeyirsən?','Telefonda ən çox işlətdiyin emoji hansıdır?','Bir günlük görünməz olsan, ilk nə edərdin?','Ən gülməli ləqəbin nə olub?','Hansı mahnını gizlicə sevirsən?','Ən pis bişirdiyin yemək nə olub?','Buradakılardan kimlə kimsəsiz adaya düşmək istərdin və niyə?','Bir milyon manat udsan, ilk nə alardın?','Məktəbdə ən çox hansı dərsi sevmirdin?','Ən uzun neçə saat yatmısan?','Hansı super gücü istərdin?','Son dəfə nəyə ucadan gülmüsən?','Hansı film qəhrəmanı olmaq istərdin?','Səhər oyanmaq üçün neçə zəngli saat qurursan?','Ən qəribə yuxun nə olub?','Heç kimin bilmədiyi bacarığın nədir?','Uşaqlıqda nə olmaq istəyirdin?','Buradakılardan mesaja ən gec kim cavab yazır?','Soyuducunda həmişə nə olur?','Hansı heyvan olmaq istərdin və niyə?','Ən bahalı səhvin nə olub?','Hansı sözü həmişə səhv yazırsan?','Zaman maşının olsa, hansı ilə gedərdin?']]};
+const K='dostlar-yarismasi';let S={ph:'setup',names:['','','',''],rounds:3,turn:0,sc:Array(4).fill(0),task:null,used:{w:[],d:[],q:[]},hist:[]},tick=0,left=0;
+const keep=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const sync=()=>{const e=$('names').querySelectorAll('input');if(e.length)S.names=[...e].map(x=>x.value)};
+function renderNames(){S.names=S.names.slice(0,12);$('names').innerHTML=S.names.map((n,i)=>`<div class="nm"><label>${i+1}-ci oyunçu<input id="n${i}" data-i="${i}" maxlength="18" autocomplete="off" placeholder="Ad yaz" value="${esc(n)}"></label><button class="x" type="button" data-x="${i}" aria-label="Oyunçunu sil" ${S.names.length<=2?'disabled':''}>×</button></div>`).join('')+`<button class="add" id="addp" type="button" ${S.names.length>=12?'disabled':''}>+ Oyunçu əlavə et</button>`}
+$('setup').addEventListener('input',e=>{const i=e.target.dataset.i;if(i!=null)S.names[+i]=e.target.value});
+$('setup').addEventListener('click',e=>{const a=e.target.closest('#addp'),x=e.target.closest('.x');if(a){if(S.names.length>=12)return;S.names.push('');renderNames();const n=$('names').querySelectorAll('input');n[n.length-1]&&n[n.length-1].focus()}else if(x){if(S.names.length<=2)return;S.names.splice(+x.dataset.x,1);renderNames()}});
+const stop=()=>{clearInterval(tick);tick=0};
+function draw(){const p=S.ph,N=S.names.length,cur=S.turn%N;$('setup').hidden=p!='setup';$('game').hidden=p!='play';$('end').hidden=p!='end';$('side').hidden=p=='setup';$('m').className=p=='setup'?'':'play';
+ $('rnd').textContent=p=='play'?`Dövrə ${Math.floor(S.turn/N)+1} / ${S.rounds}`:p=='end'?'Nəticə':'Əyləncəli dostlar oyunu';
+ if(p=='setup'){renderNames();$('rounds').value=S.rounds}
+ if(p=='play'){$('who').textContent=S.names[cur];const t=S.task;$('pick').hidden=!!t;$('task').hidden=!t;if(t){const c=C[t.c];$('task').style.background=`var(--${t.c})`;$('cat').textContent=`${c[0]}, ${c[1]} xal`;$('txt').textContent=t.x;$('hint').textContent=c[3];$('tm').hidden=!c[2];if(!tick)$('tm').textContent=c[2]?`Vaxtı başlat (${c[2]} san)`:'';$('yes').textContent=t.c=='q'?'Cavab verdi':t.c=='w'?'Tapdılar':'Bacardı';$('no').textContent=t.c=='q'?'Cavab vermədi':t.c=='w'?'Tapmadılar':'Bacarmadı'}}
+ const mx=Math.max(1,...S.sc),o=S.sc.map((s,i)=>[s,i]).sort((a,b)=>b[0]-a[0]||a[1]-b[1]);
+ $('board').innerHTML=o.map(([s,i],k)=>`<div class="${p=='play'&&i==cur?'now':''}"><i style="width:${s/mx*100}%"></i><span>${p=='end'?(['🥇','🥈','🥉'][k]||k+1):k+1}</span><span class="n">${esc(S.names[i])}</span><b>${s}</b></div>`).join('');$('undo').disabled=!S.hist.length;$('quit').hidden=p!='play';
+ if(p=='end'){const top=o[0][0],w=o.filter(v=>v[0]==top).map(v=>S.names[v[1]]);$('win').textContent=w.join(', ');$('wsub').textContent=top?`${top} xal${w.length>1?', xallar bərabərdir':''}`:'Heç kim xal toplamadı';const lo=o[o.length-1][0],ls=o.filter(v=>v[0]==lo).map(v=>S.names[v[1]]),k=$('kinder');k.hidden=!top||ls.length>=S.names.length;k.textContent=`Ən az xal — ${ls.join(', ')}: hamıya Kinder alır!`}
+ keep()}
+$('start').onclick=()=>{sync();S.names=S.names.map((n,i)=>n.trim()||'Oyunçu '+(i+1));S.rounds=+$('rounds').value;Object.assign(S,{ph:'play',turn:0,sc:Array(S.names.length).fill(0),task:null,hist:[]});draw();scrollTo(0,0)};
+document.querySelectorAll('#pick button').forEach(b=>b.onclick=()=>{const c=b.dataset.c,L=C[c][4];if(S.used[c].length>=L.length)S.used[c]=[];let i;do i=Math.floor(Math.random()*L.length);while(S.used[c].includes(i));S.used[c].push(i);S.task={c,x:L[i]};stop();draw()});
+$('tm').onclick=()=>{if(tick)return;left=C[S.task.c][2];const f=()=>{$('tm').textContent=left>0?`${left} saniyə qaldı`:'Vaxt bitdi';if(left--<=0)stop()};f();tick=setInterval(f,1000)};
+const res=ok=>{const i=S.turn%S.names.length,pt=ok?C[S.task.c][1]:0;S.hist.push([i,pt]);S.sc[i]+=pt;S.task=null;S.turn++;stop();if(S.turn>=S.rounds*S.names.length)S.ph='end';draw()};
+let cheerT;const CF=['#ffc93c','#e5383b','#2b59c3','#fff','#0e8f8a'];
+function celebrate(cb){const c=$('cheer'),rm=matchMedia('(prefers-reduced-motion:reduce)').matches;c.querySelectorAll('.cf').forEach(e=>e.remove());if(!rm)for(let i=0;i<16;i++){const b=document.createElement('i');b.className='cf';b.style.cssText=`left:${Math.random()*100}%;background:${CF[i%5]};animation-delay:${Math.random()*.3}s;animation-duration:${1+Math.random()}s`;c.appendChild(b)}c.hidden=false;clearTimeout(cheerT);const done=()=>{clearTimeout(cheerT);c.hidden=true;c.onclick=null;cb()};c.onclick=done;cheerT=setTimeout(done,3000)}
+$('yes').onclick=()=>celebrate(()=>res(true));$('no').onclick=()=>res(false);
+$('undo').onclick=()=>{const h=S.hist.pop();if(!h)return;S.sc[h[0]]-=h[1];S.turn--;S.task=null;S.ph='play';stop();draw()};
+let qa=0;$('quit').onclick=e=>{if(!qa){qa=1;e.target.textContent='Əminsən? Yenə bas';setTimeout(()=>{qa=0;e.target.textContent='Oyunu bitir'},3000);return}qa=0;e.target.textContent='Oyunu bitir';S.ph='end';S.task=null;stop();draw()};
+$('again').onclick=()=>{Object.assign(S,{ph:'play',turn:0,sc:Array(S.names.length).fill(0),task:null,hist:[]});draw()};
+$('edit').onclick=()=>{S.ph='setup';draw()};
+const boot=d=>{let j=d?.S;if(!j)try{j=JSON.parse(localStorage.getItem(K))}catch(e){}if(j&&Array.isArray(j.names)&&j.names.length>=2&&j.names.length<=12&&Array.isArray(j.sc)&&j.sc.length==j.names.length)S={...S,...j};draw()};
+boot(window.claude?.hot?.data??{});$('nojs').hidden=true;
+if(typeof window.claude?.hot?.snapshot==='function')window.claude.hot.snapshot(()=>({S}));
+if(typeof window.claude?.hot?.ready==='function')window.claude.hot.ready(d=>{if(d&&d.S)boot(d)});
+}
+</script></body></html>
